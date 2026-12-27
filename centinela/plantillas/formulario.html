@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+{% if errores %}
+<ul role="alert">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>
+{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p><label>Nombre<br><input name="nombre" value="{{ servicio.nombre or '' }}" maxlength="80" required></label></p>
+  <p><label>Tipo<br>
+    <select name="tipo">
+      {% for clave, texto in TIPOS.items() %}
+      <option value="{{ clave }}"{% if servicio.tipo == clave %} selected{% endif %}>{{ texto }}</option>
+      {% endfor %}
+    </select></label></p>
+  <p><label>Destino<br><input name="destino" value="{{ servicio.destino or '' }}" maxlength="500" aria-describedby="ayuda-destino" required></label><br>
+    <small id="ayuda-destino">Web: la dirección completa. Puerto: el nombre o la IP del equipo. DNS y certificado: el dominio.</small></p>
+  <p><label>Puerto<br><input name="puerto" value="{{ servicio.puerto or '' }}" inputmode="numeric" aria-describedby="ayuda-puerto"></label><br>
+    <small id="ayuda-puerto">Solo para el tipo Puerto.</small></p>
+  <button>Guardar</button> <a href="/">Cancelar</a>
+</form>
+{% endblock %}

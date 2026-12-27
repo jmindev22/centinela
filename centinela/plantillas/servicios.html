@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Servicios{% endblock %}
+{% block contenido %}
+<p><a href="/servicios/nuevo">Añadir servicio</a></p>
+{% if servicios %}
+<table>
+  <thead><tr><th>Nombre</th><th>Tipo</th><th>Destino</th><th>Vigilancia</th><th>Acciones</th></tr></thead>
+  <tbody>
+    {% for s in servicios %}
+    <tr>
+      <td>{{ s.nombre }}</td>
+      <td>{{ TIPOS[s.tipo] }}</td>
+      <td>{{ s.destino }}{% if s.puerto %}, puerto {{ s.puerto }}{% endif %}</td>
+      <td>{{ "En pausa" if s.pausado else "Activa" }}</td>
+      <td>
+        <a href="/servicios/{{ s.id }}/editar" aria-label="Editar {{ s.nombre }}">Editar</a>
+        <a href="/servicios/{{ s.id }}/borrar" aria-label="Borrar {{ s.nombre }}">Borrar</a>
+        {% set accion = "Reanudar" if s.pausado else "Pausar" %}
+        <form method="post" action="/servicios/{{ s.id }}/{{ accion | lower }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button aria-label="{{ accion }} {{ s.nombre }}">{{ accion }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Todavía no hay servicios.</p>
+{% endif %}
+{% endblock %}
