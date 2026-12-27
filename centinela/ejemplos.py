@@ -1,10 +1,11 @@
-# Oficina inventada. El dominio .example está reservado para ejemplos.
+# Los tres primeros los imita oficina.py. example.com es una web real,
+# mantenida para usarse en ejemplos.
 SERVICIOS = [
-    ("Web de la empresa", "web", "https://www.oficina.example", None),
-    ("Servidor de archivos", "puerto", "archivos.oficina.example", 445),
-    ("Impresora de recepción", "puerto", "impresora.oficina.example", 9100),
-    ("Nombre de la web en el DNS", "dns", "www.oficina.example", None),
-    ("Certificado de la web", "certificado", "www.oficina.example", None),
+    ("Web de la empresa", "web", "http://127.0.0.1:8081", None),
+    ("Servidor de archivos", "puerto", "127.0.0.1", 8082),
+    ("Impresora de recepción", "puerto", "127.0.0.1", 8083),
+    ("Nombre de la web en el DNS", "dns", "example.com", None),
+    ("Certificado de la web", "certificado", "example.com", None),
 ]
 
 

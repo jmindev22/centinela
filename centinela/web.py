@@ -16,6 +16,7 @@ plantillas = Jinja2Templates(
     context_processors=[lambda request: {"csrf": seguridad.codigo_csrf(request)}],
 )
 plantillas.env.globals["TIPOS"] = validacion.TIPOS
+plantillas.env.filters["hora"] = lambda momento: momento.astimezone().strftime("%H:%M:%S")
 
 
 def pagina(request, plantilla, estado=200, **datos):

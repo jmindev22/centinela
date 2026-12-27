@@ -1,4 +1,6 @@
+import asyncio
 import os
+from contextlib import asynccontextmanager, suppress
 
 import psycopg
 from dotenv import load_dotenv
@@ -7,13 +9,24 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import servicios, sesion
+from . import servicios, sesion, vigilante
 from .seguridad import SinSesion
 from .web import ir_a, pagina
 
 load_dotenv()
 
-app = FastAPI(title="Centinela", openapi_url=None)
+
+
+@asynccontextmanager
+async def vigilar_mientras_este_abierto(app):
+    tarea = asyncio.create_task(vigilante.vigilar())
+    yield
+    tarea.cancel()
+    with suppress(asyncio.CancelledError):
+        await tarea
+
+
+app = FastAPI(title="Centinela", openapi_url=None, lifespan=vigilar_mientras_este_abierto)
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.environ["SECRET_KEY"],

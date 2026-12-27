@@ -2,16 +2,22 @@
 {% block titulo %}Servicios{% endblock %}
 {% block contenido %}
 <p><a href="/servicios/nuevo">Añadir servicio</a></p>
+<form method="post" action="/comprobar">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button>Comprobar ahora</button>
+</form>
 {% if servicios %}
 <table>
-  <thead><tr><th>Nombre</th><th>Tipo</th><th>Destino</th><th>Vigilancia</th><th>Acciones</th></tr></thead>
+  <thead><tr><th>Nombre</th><th>Tipo</th><th>Destino</th><th>Estado</th><th>Detalle</th><th>Comprobado</th><th>Acciones</th></tr></thead>
   <tbody>
     {% for s in servicios %}
     <tr>
       <td>{{ s.nombre }}</td>
       <td>{{ TIPOS[s.tipo] }}</td>
       <td>{{ s.destino }}{% if s.puerto %}, puerto {{ s.puerto }}{% endif %}</td>
-      <td>{{ "En pausa" if s.pausado else "Activa" }}</td>
+      <td>{% if s.pausado %}En pausa{% else %}{{ {"bien": "Funciona", "aviso": "Aviso", "fallo": "No responde"}.get(s.estado, "Sin comprobar") }}{% endif %}</td>
+      <td>{% if s.estado %}{{ s.detalle }} ({{ s.ms }} ms){% endif %}</td>
+      <td>{% if s.momento %}{{ s.momento | hora }}{% endif %}</td>
       <td>
         <a href="/servicios/{{ s.id }}/editar" aria-label="Editar {{ s.nombre }}">Editar</a>
         <a href="/servicios/{{ s.id }}/borrar" aria-label="Borrar {{ s.nombre }}">Borrar</a>

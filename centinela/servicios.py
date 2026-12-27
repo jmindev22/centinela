@@ -3,6 +3,7 @@ from typing import Annotated
 import psycopg
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
+from . import vigilante
 from .seguridad import comprobar_csrf, exigir_sesion
 from .validacion import validar
 from .web import Conexion, ir_a, pagina
@@ -44,8 +45,21 @@ Servicio = Annotated[dict, Depends(buscar)]
 
 @router.get("/")
 def lista(request: Request, conexion: Conexion):
-    servicios = conexion.execute("SELECT * FROM servicios ORDER BY lower(nombre)").fetchall()
+    servicios = conexion.execute(
+        "SELECT s.*, c.momento, c.estado, c.detalle, c.ms FROM servicios s"
+        " LEFT JOIN LATERAL ("
+        "   SELECT * FROM comprobaciones"
+        "   WHERE servicio_id = s.id AND momento >= s.cambiado"
+        "   ORDER BY momento DESC LIMIT 1"
+        " ) c ON true ORDER BY lower(s.nombre)"
+    ).fetchall()
     return pagina(request, "servicios.html", servicios=servicios)
+
+
+@router.post("/comprobar", dependencies=csrf)
+async def comprobar_ahora():
+    await vigilante.ronda()
+    return ir_a("/")
 
 
 @router.get("/servicios/nuevo")
@@ -85,7 +99,10 @@ def guardar(request: Request, conexion: Conexion, servicio: Servicio, formulario
         try:
             conexion.execute(
                 "UPDATE servicios SET nombre = %(nombre)s, tipo = %(tipo)s,"
-                " destino = %(destino)s, puerto = %(puerto)s WHERE id = %(id)s",
+                " destino = %(destino)s, puerto = %(puerto)s,"
+                " cambiado = CASE WHEN (tipo, destino, puerto) IS DISTINCT FROM"
+                " (%(tipo)s, %(destino)s, %(puerto)s::integer) THEN now() ELSE cambiado END"
+                " WHERE id = %(id)s",
                 datos | {"id": servicio["id"]},
             )
             conexion.commit()

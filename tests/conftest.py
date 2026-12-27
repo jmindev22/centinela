@@ -32,14 +32,14 @@ def tablas():
     with db.conectar() as conexion:
         nombre = conexion.execute("SELECT current_database() AS bd").fetchone()["bd"]
         assert nombre.endswith("_test"), "Las pruebas borran las tablas."
-        conexion.execute("DROP TABLE IF EXISTS administrador, servicios")
+        conexion.execute("DROP TABLE IF EXISTS administrador, comprobaciones, servicios")
         db.crear_tablas(conexion)
 
 
 @pytest.fixture
 def conexion(tablas):
     with db.conectar() as conexion:
-        conexion.execute("TRUNCATE administrador, servicios RESTART IDENTITY")
+        conexion.execute("TRUNCATE administrador, comprobaciones, servicios RESTART IDENTITY")
         conexion.commit()
         yield conexion
 

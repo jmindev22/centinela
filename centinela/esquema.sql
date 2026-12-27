@@ -12,6 +12,18 @@ CREATE TABLE servicios (
     destino text NOT NULL,
     puerto integer CHECK (puerto BETWEEN 1 AND 65535),
     pausado boolean NOT NULL DEFAULT false,
-    creado timestamptz NOT NULL DEFAULT now(),
+    -- Lo comprobado antes de cambiar el destino ya no sirve.
+    cambiado timestamptz NOT NULL DEFAULT now(),
     CHECK ((tipo = 'puerto') = (puerto IS NOT NULL))
 );
+
+CREATE TABLE comprobaciones (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    servicio_id integer NOT NULL REFERENCES servicios ON DELETE CASCADE,
+    momento timestamptz NOT NULL,
+    estado text NOT NULL CHECK (estado IN ('bien', 'aviso', 'fallo')),
+    detalle text NOT NULL,
+    ms integer NOT NULL
+);
+
+CREATE INDEX ON comprobaciones (servicio_id, momento DESC);
