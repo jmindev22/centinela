@@ -1,3 +1,5 @@
+from datetime import date
+
 TRAMOS = 48  # Medias horas de las últimas 24.
 GRAVEDAD = {"": 0, "bien": 1, "aviso": 2, "fallo": 3}
 
@@ -49,15 +51,22 @@ def resumen(servicios):
     """Frase grande de la portada."""
     vigilados = [s for s in servicios if not s["pausado"]]
     caidos = [s for s in vigilados if s["estado"] == "fallo"]
+    dudosos = [s for s in vigilados if s["estado"] == "dudoso"]
     avisos = [s for s in vigilados if s["estado"] == "aviso"]
     if not servicios:
         return "Aún no vigilas nada", "Añade tu primer servicio para empezar."
     if not vigilados:
         return "Todo está en pausa", "Reanuda algún servicio para volver a vigilarlo."
     if len(caidos) == 1:
-        return f"{caidos[0]['nombre']} no responde", f"{caidos[0]['detalle']}."
+        desde = caidos[0]["caido_desde"].astimezone()
+        cuando = f"{desde:%H:%M}" if desde.date() == date.today() else f"{desde:%H:%M del %d/%m}"
+        return f"{caidos[0]['nombre']} no responde", f"{caidos[0]['detalle']} desde las {cuando}."
     if caidos:
         return f"{len(caidos)} servicios no responden", enumerar(caidos)
+    if dudosos:
+        nombre = dudosos[0]["nombre"] if len(dudosos) == 1 else f"{len(dudosos)} servicios"
+        verbo = "ha" if len(dudosos) == 1 else "han"
+        return f"{nombre} {verbo} fallado", "Se dará por caído si falla 3 veces seguidas."
     if len(avisos) == 1:
         return f"{avisos[0]['nombre']} necesita atención", f"{avisos[0]['detalle']}."
     if avisos:
@@ -74,6 +83,6 @@ BARCOS = 8
 
 def flota(servicios):
     """Servicios que salen en el mar: si no caben todos, primero los que fallan."""
-    orden = {"fallo": 0, "aviso": 1, "bien": 2, None: 2}
+    orden = {"fallo": 0, "dudoso": 1, "aviso": 1, "bien": 2, None: 2}
     elegidos = sorted(servicios, key=lambda s: 3 if s["pausado"] else orden[s["estado"]])[:BARCOS]
     return [s for s in servicios if s in elegidos]

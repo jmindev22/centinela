@@ -59,7 +59,7 @@ header .marca { display: flex; align-items: center; gap: 10px; margin-right: aut
 .barco.fallo svg { rotate: -13deg; }
 .barco.fallo .vela, .barco.fallo .luz { fill: var(--rojo); }
 .barco.fallo span { display: inline-block; padding: 3px 12px; border-radius: 14px; background: var(--rojo); color: #2b0503; text-shadow: none; }
-.barco.aviso .vela, .barco.aviso .luz { fill: var(--ambar); }
+.barco.aviso .vela, .barco.aviso .luz, .barco.dudoso .vela, .barco.dudoso .luz { fill: var(--ambar); }
 .barco.pausa .vela, .barco.pausa .foque, .barco.pausa .luz { display: none; }
 .barco.pausa { opacity: .75; }
 
@@ -71,7 +71,7 @@ header .marca { display: flex; align-items: center; gap: 10px; margin-right: aut
 .fila h3 { margin: 0; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
 .fila p { font-size: 15px; color: var(--suave); }
 .fila .estado { font-weight: 700; color: var(--agua); }
-.fila.fallo .estado { color: #ff968c; } .fila.aviso .estado { color: var(--ambar); } .fila.pausa .estado { color: #fff; }
+.fila.fallo .estado { color: #ff968c; } .fila.aviso .estado, .fila.dudoso .estado { color: var(--ambar); } .fila.pausa .estado { color: #fff; }
 .tramos { display: flex; gap: 3px; height: 36px; }
 .tramos i { flex: 1; border-radius: 3px; background: #ffffff1f; }
 .tramos .bien { background: var(--agua); } .tramos .aviso { background: var(--ambar); } .tramos .fallo { background: var(--rojo); }
@@ -82,11 +82,23 @@ header .marca { display: flex; align-items: center; gap: 10px; margin-right: aut
 .acciones a, .acciones button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 11px; border: 0; border-radius: 99px; background: none; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .acciones a:hover, .acciones button:hover { background: #ffffff1f; }
 
+/* Caídas */
+.sola .ancho { max-width: 900px; }
+.dia { margin: 34px 0 6px; font-size: 22px; }
+#caidas { margin-bottom: 34px; }
+.caidas { margin: 0; padding: 0; list-style: none; }
+.caidas li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; padding: 18px 0; border-top: 1px solid var(--linea); }
+.caidas strong { font-size: 26px; line-height: 1.1; letter-spacing: -.02em; }
+.caidas b { display: block; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
+.caidas span { color: var(--suave); }
+.caidas .abierta { padding-inline: 20px; margin-inline: -20px; border: 0; border-radius: 20px; background: var(--rojo); color: #2b0503; }
+.caidas .abierta span { color: inherit; }
+
 /* Formularios y mensajes */
 .sola { min-height: 100vh; background: linear-gradient(#102a55, #2c5480 70%, #0d3354); }
 .sola main { max-width: 660px; margin: 0 auto; padding: 4vh 18px 60px; }
 .sola h1 { font-size: clamp(34px, 5vw, 50px); margin-bottom: 26px; }
-.sola main > p { margin-bottom: 22px; font-size: 18px; }
+.sola main > p, #caidas > p { margin-bottom: 22px; font-size: 18px; }
 .campos { display: grid; gap: 20px; }
 .campos label { display: grid; gap: 7px; font-weight: 600; }
 .campos small { display: block; margin-top: 6px; font-size: 15px; color: var(--suave); }
@@ -118,6 +130,9 @@ header .marca { display: flex; align-items: center; gap: 10px; margin-right: aut
   .dicho h1 { font-size: 34px; }
   .dicho p { font-size: 17px; }
   .fila { column-gap: 16px; }
+  .caidas li { grid-template-columns: minmax(0, 1fr) auto; }
+  .caidas li > div { grid-column: 1 / -1; order: 3; }
+  .caidas .abierta { margin-inline: -10px; padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

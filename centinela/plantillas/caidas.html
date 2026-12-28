@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Caídas{% endblock %}
+{% block cuerpo %}
+<div class="sola">
+  {% include "_cabecera.html" %}
+  <main class="ancho">
+    <h1>Caídas</h1>
+    <div id="caidas">
+      {% if not total %}
+      <p>Ninguna en los últimos 30 días.</p>
+      {% else %}
+      <p>{{ total }} en los últimos 30 días{% if abiertas %}, {{ abiertas }} sin resolver{% endif %}.</p>
+      {% endif %}
+      {% for dia, caidas in dias.items() %}
+      <h2 class="dia">{{ dia }}</h2>
+      <ul class="caidas">
+        {% for c in caidas %}
+        <li{% if not c.fin %} class="abierta"{% endif %}>
+          <strong>{{ c.duracion }}</strong>
+          <div><b>{{ c.nombre }}</b><span>{{ c.motivo }}</span></div>
+          <span>{{ c.inicio | hora_corta }} – {{ c.fin | hora_corta if c.fin else "ahora" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    </div>
+    <p><a class="boton claro" href="/">Volver al inicio</a></p>
+  </main>
+</div>
+{% endblock %}

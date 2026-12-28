@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 import pytest
 
 from centinela import historial
@@ -6,7 +8,8 @@ from conftest import enviar
 
 
 def servicio(nombre="Web", estado="bien", pausado=False):
-    return {"nombre": nombre, "estado": estado, "pausado": pausado, "detalle": "Detalle"}
+    return {"nombre": nombre, "estado": estado, "pausado": pausado, "detalle": "Detalle",
+            "caido_desde": datetime.now(timezone.utc)}
 
 
 @pytest.mark.parametrize("servicios, titular", [
@@ -17,6 +20,8 @@ def servicio(nombre="Web", estado="bien", pausado=False):
     ([servicio(), servicio("Impresora", "fallo")], "Impresora no responde"),
     ([servicio(estado="fallo", pausado=True), servicio()], "Todo en calma"),
     ([servicio(estado="fallo"), servicio(estado="fallo")], "2 servicios no responden"),
+    ([servicio("Impresora", "dudoso"), servicio()], "Impresora ha fallado"),
+    ([servicio(estado="dudoso"), servicio(estado="dudoso")], "2 servicios han fallado"),
     ([servicio("Certificado", "aviso")], "Certificado necesita atención"),
 ])
 def test_titular(servicios, titular):

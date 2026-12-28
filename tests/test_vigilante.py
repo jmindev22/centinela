@@ -39,7 +39,7 @@ def test_comprobar_ahora(admin, respuesta):
     assert "Funciona" in pagina and "Todo en orden" in pagina and "12 ms" in pagina
     respuesta["resultado"] = Resultado("fallo", "Conexión rechazada", 3)
     enviar(admin, "/comprobar", desde="/")
-    assert "No responde" in admin.get("/").text
+    assert "Ha fallado" in admin.get("/").text
 
 
 def test_comprobar_ahora_pide_sesion_y_csrf(cliente, respuesta):

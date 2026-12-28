@@ -10,9 +10,12 @@ os.environ["SECRET_KEY"] = "solo-para-las-pruebas"
 import pytest
 from fastapi.testclient import TestClient
 
-from centinela import db
+from centinela import db, seguridad
 from centinela.__main__ import guardar_admin
 from centinela.main import app
+
+# Un hash barato: el normal es lento a propósito y se repite en cada prueba.
+seguridad.SCRYPT["n"] = 2**4
 
 CONTRASENA = "clave-de-pruebas"
 
@@ -32,14 +35,14 @@ def tablas():
     with db.conectar() as conexion:
         nombre = conexion.execute("SELECT current_database() AS bd").fetchone()["bd"]
         assert nombre.endswith("_test"), "Las pruebas borran las tablas."
-        conexion.execute("DROP TABLE IF EXISTS administrador, comprobaciones, servicios")
+        conexion.execute("DROP TABLE IF EXISTS administrador, caidas, comprobaciones, servicios")
         db.crear_tablas(conexion)
 
 
 @pytest.fixture
 def conexion(tablas):
     with db.conectar() as conexion:
-        conexion.execute("TRUNCATE administrador, comprobaciones, servicios RESTART IDENTITY")
+        conexion.execute("TRUNCATE administrador, caidas, comprobaciones, servicios RESTART IDENTITY")
         conexion.commit()
         yield conexion
 

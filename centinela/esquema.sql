@@ -27,3 +27,14 @@ CREATE TABLE comprobaciones (
 );
 
 CREATE INDEX ON comprobaciones (servicio_id, momento DESC);
+
+CREATE TABLE caidas (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    servicio_id integer NOT NULL REFERENCES servicios ON DELETE CASCADE,
+    motivo text NOT NULL,
+    inicio timestamptz NOT NULL,
+    fin timestamptz CHECK (fin >= inicio)
+);
+
+-- Un servicio no puede tener dos caídas abiertas a la vez.
+CREATE UNIQUE INDEX ON caidas (servicio_id) WHERE fin IS NULL;

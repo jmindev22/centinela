@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.staticfiles import StaticFiles
 
-from . import servicios, sesion, vigilante
+from . import caidas, servicios, sesion, vigilante
 from .seguridad import SinSesion
 from .web import ir_a, pagina
 
@@ -39,6 +39,7 @@ app.add_middleware(
 app.mount("/estatico", StaticFiles(directory=Path(__file__).parent / "estatico"))
 app.include_router(sesion.router)
 app.include_router(servicios.router)
+app.include_router(caidas.router)
 
 
 @app.middleware("http")

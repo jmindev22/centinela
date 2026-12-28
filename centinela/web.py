@@ -17,6 +17,7 @@ plantillas = Jinja2Templates(
 )
 plantillas.env.globals["TIPOS"] = validacion.TIPOS
 plantillas.env.filters["hora"] = lambda momento: momento.astimezone().strftime("%H:%M:%S")
+plantillas.env.filters["hora_corta"] = lambda momento: momento.astimezone().strftime("%H:%M")
 
 
 def pagina(request, plantilla, estado=200, **datos):

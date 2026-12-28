@@ -1,10 +1,10 @@
-// Actualiza la portada sin recargar. Solo cambia las partes que son distintas.
-const partes = ["dicho", "flota", "lista"];
+// Actualiza la portada y las caídas sin recargar. Solo cambia las partes que son distintas.
+const partes = ["dicho", "flota", "lista", "caidas"];
 
 async function actualizar() {
   if (document.hidden) return;
   try {
-    const respuesta = await fetch("/", { headers: { Accept: "text/html" } });
+    const respuesta = await fetch(location.pathname, { headers: { Accept: "text/html" } });
     if (respuesta.redirected) return location.assign("/entrar");
     if (!respuesta.ok) return;
     const nueva = new DOMParser().parseFromString(await respuesta.text(), "text/html");
@@ -20,7 +20,7 @@ async function actualizar() {
   }
 }
 
-if (document.getElementById("flota")) {
+if (partes.some((id) => document.getElementById(id))) {
   setInterval(actualizar, 10000);
   document.addEventListener("visibilitychange", actualizar);
 }

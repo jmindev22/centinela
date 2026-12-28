@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% set TEXTOS = {"bien": "Funciona", "aviso": "Aviso", "fallo": "No responde"} %}
+{% set TEXTOS = {"bien": "Funciona", "aviso": "Aviso", "fallo": "No responde", "dudoso": "Ha fallado"} %}
 {% block titulo %}{{ titular }}{% endblock %}
 {% block cuerpo %}
 <main>
@@ -23,7 +23,7 @@
   <section class="lista" id="lista">
     <div class="titulo">
       <h2>Últimas 24 horas</h2>
-      <a class="boton claro" href="/servicios/nuevo">Añadir servicio</a>
+      <div class="botones"><a class="boton claro" href="/caidas">Ver caídas</a> <a class="boton claro" href="/servicios/nuevo">Añadir servicio</a></div>
     </div>
     {% for s in servicios %}
     <article class="fila {{ "pausa" if s.pausado else s.estado or "" }}" id="servicio-{{ s.id }}">
@@ -34,7 +34,7 @@
       </div>
       <div class="tramos" role="img" aria-label="Últimas 24 horas en medias horas: {{ s.tramos | select("equalto", "fallo") | list | length }} con fallos">{% for t in s.tramos %}<i{% if t %} class="{{ t }}"{% endif %}></i>{% endfor %}</div>
       <div class="num">{{ s.disponible or "–" }}<small>disponible</small></div>
-      <div class="num">{% if s.ms is not none and s.estado != "fallo" %}{{ s.ms }} ms{% else %}–{% endif %}<small>respuesta</small></div>
+      <div class="num">{% if s.ms is not none and s.estado not in ("fallo", "dudoso") %}{{ s.ms }} ms{% else %}–{% endif %}<small>respuesta</small></div>
       <div class="acciones">
         <a href="/servicios/{{ s.id }}/editar" aria-label="Editar {{ s.nombre }}">Editar</a>
         {% set accion = "Reanudar" if s.pausado else "Pausar" %}

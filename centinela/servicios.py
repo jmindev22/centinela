@@ -1,9 +1,10 @@
+from datetime import datetime, timezone
 from typing import Annotated
 
 import psycopg
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
-from . import historial, vigilante
+from . import caidas, historial, vigilante
 from .seguridad import comprobar_csrf, exigir_sesion
 from .validacion import validar
 from .web import Conexion, ir_a, pagina
@@ -46,7 +47,11 @@ Servicio = Annotated[dict, Depends(buscar)]
 @router.get("/")
 def lista(request: Request, conexion: Conexion):
     servicios = conexion.execute(
-        "SELECT s.*, c.momento, c.estado, c.detalle, c.ms FROM servicios s"
+        "SELECT s.*, c.momento, c.detalle, c.ms, k.inicio AS caido_desde,"
+        # Un fallo suelto no es una caída hasta que se confirma.
+        " CASE WHEN c.estado = 'fallo' AND k.id IS NULL THEN 'dudoso' ELSE c.estado END AS estado"
+        " FROM servicios s"
+        " LEFT JOIN caidas k ON k.servicio_id = s.id AND k.fin IS NULL"
         " LEFT JOIN LATERAL ("
         "   SELECT * FROM comprobaciones"
         "   WHERE servicio_id = s.id AND momento >= s.cambiado"
@@ -115,6 +120,8 @@ def guardar(request: Request, conexion: Conexion, servicio: Servicio, formulario
                 " WHERE id = %(id)s",
                 datos | {"id": servicio["id"]},
             )
+            if any(datos[campo] != servicio[campo] for campo in ("tipo", "destino", "puerto")):
+                caidas.cerrar(conexion, servicio["id"], datetime.now(timezone.utc))
             conexion.commit()
             return ir_a("/")
         except psycopg.errors.UniqueViolation:
@@ -129,6 +136,8 @@ def cambiar_pausa(conexion, servicio, pausado):
     conexion.execute(
         "UPDATE servicios SET pausado = %s WHERE id = %s", (pausado, servicio["id"])
     )
+    if pausado:
+        caidas.cerrar(conexion, servicio["id"], datetime.now(timezone.utc))
     conexion.commit()
     return ir_a("/")
 
