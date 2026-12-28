@@ -36,7 +36,7 @@ def test_comprobar_ahora(admin, respuesta):
     assert "Sin comprobar" in admin.get("/").text
     assert enviar(admin, "/comprobar", desde="/").status_code == 303
     pagina = admin.get("/").text
-    assert "Funciona" in pagina and "Todo en orden" in pagina and "12 ms" in pagina
+    assert "Funciona" in pagina and "Todo en orden" in pagina and "12 <em>ms</em>" in pagina
     respuesta["resultado"] = Resultado("fallo", "Conexión rechazada", 3)
     enviar(admin, "/comprobar", desde="/")
     assert "Ha fallado" in admin.get("/").text

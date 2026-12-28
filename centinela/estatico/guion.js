@@ -1,6 +1,11 @@
 // Actualiza la portada y las caídas sin recargar. Solo cambia las partes que son distintas.
 const partes = ["dicho", "flota", "lista", "caidas"];
 
+// Todas las animaciones cuentan desde el mismo momento: al cambiar una parte, las olas no saltan.
+function acompasar(parte) {
+  for (const animacion of parte.getAnimations({ subtree: true })) animacion.startTime = 0;
+}
+
 async function actualizar() {
   if (document.hidden) return;
   try {
@@ -13,7 +18,9 @@ async function actualizar() {
       const ahora = nueva.getElementById(id);
       // Si alguien está usando un botón de esa parte, se espera a la próxima vez.
       if (!antes || !ahora || antes.contains(document.activeElement)) continue;
-      if (antes.innerHTML !== ahora.innerHTML) antes.replaceWith(document.adoptNode(ahora));
+      if (antes.innerHTML === ahora.innerHTML) continue;
+      antes.replaceWith(document.adoptNode(ahora));
+      acompasar(ahora);
     }
   } catch {
     // Sin conexión con Centinela: se vuelve a intentar en la próxima vuelta.
@@ -21,6 +28,7 @@ async function actualizar() {
 }
 
 if (partes.some((id) => document.getElementById(id))) {
+  acompasar(document.documentElement);
   setInterval(actualizar, 10000);
   document.addEventListener("visibilitychange", actualizar);
 }

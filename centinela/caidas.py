@@ -78,9 +78,8 @@ def lista(request: Request, conexion: Conexion):
         "SELECT c.*, s.nombre FROM caidas c JOIN servicios s ON s.id = c.servicio_id"
         " ORDER BY c.inicio DESC LIMIT 200"
     ).fetchall()
-    dias = {}
     for caida in caidas:
         caida["duracion"] = duracion((caida["fin"] or ahora) - caida["inicio"])
-        dias.setdefault(dia(caida["inicio"], ahora), []).append(caida)
+        caida["dia"] = dia(caida["inicio"], ahora)
     abiertas = sum(caida["fin"] is None for caida in caidas)
-    return pagina(request, "caidas.html", dias=dias, total=len(caidas), abiertas=abiertas)
+    return pagina(request, "caidas.html", caidas=caidas, abiertas=abiertas)

@@ -1,0 +1,13 @@
+{% macro pez(clase, x, y, tamano) %}<g class="pez {{ clase }}"><g transform="translate({{ x }} {{ y }}) scale({{ tamano }})"><path d="M0 0c22-22 58-22 80 0-22 22-58 22-80 0z"/><path d="m74 0 26-18v36z"/><circle cx="18" cy="-4" r="4" fill="#0a2442"/></g></g>{% endmacro %}
+<svg class="fondo" viewBox="0 0 1440 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  {{ pez("a", 860, 70, 1.1) }}{{ pez("a b", 790, 130, 0.6) }}{{ pez("a c", 930, 150, 0.45) }}
+  {{ pez("d", 420, 110, 0.7) }}{{ pez("d b", 540, 60, 0.45) }}
+  <path fill="#0b2745" d="M0 270c220-60 420-20 640-40s500-60 800 20v130H0z"/>
+  <path fill="#081e38" d="M0 330c300-50 500 10 760-10s460-40 680 0v60H0z"/>
+  <g fill="none" stroke-linecap="round" stroke-width="13">
+    <path class="alga" stroke="#1d7f7a" d="M560 380c-26-46 26-66 4-114s14-50 6-82M604 380c-16-36 20-54 4-94M524 380c-10-28 12-36 2-62"/>
+    <path class="alga" stroke="#16675f" d="M1130 380c-20-40 22-58 4-100M1166 380c-14-26 14-40 2-66"/>
+    <path stroke="#e8705c" d="M800 380V266M800 330c-34-4-46-30-46-64M800 312c34-4 44-34 42-70M770 306c-22-6-34-20-36-42M830 288c20-2 32-14 34-34"/>
+    <path stroke="#c9566a" stroke-width="10" d="M330 380v-70M330 350c-22-4-28-20-28-40M330 340c20-4 28-18 28-40"/>
+  </g>
+</svg>

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% from "_iconos.html" import icono %}
 {% set TEXTOS = {"bien": "Funciona", "aviso": "Aviso", "fallo": "No responde", "dudoso": "Ha fallado"} %}
 {% block titulo %}{{ titular }}{% endblock %}
 {% block cuerpo %}
+<svg class="recorte" aria-hidden="true"><clipPath id="ojo"><circle cx="120" cy="120" r="92"/></clipPath></svg>
 <main>
   <section class="mar">
     {% include "_escena.html" %}
@@ -13,36 +15,56 @@
     <div class="flota" id="flota">
       {% for s in flota %}
       <a class="barco p{{ loop.index }} {{ "pausa" if s.pausado else s.estado or "" }}" href="#servicio-{{ s.id }}">
-        <svg viewBox="0 0 96 80" aria-hidden="true"><path fill="#e9d3bd" d="M46 4h4v52h-4z"/><path class="vela" d="M52 8c22 12 30 28 32 44H52z"/><path class="foque" d="M44 16C30 26 20 40 16 52h28z"/><path fill="#e8503f" d="M6 57h84c-6 14-14 21-26 21H30C18 78 10 70 6 57z"/><path fill="#8b2a35" d="M12 68h72c-5 7-12 10-20 10H30c-8 0-14-4-18-10z"/><circle class="luz" cx="48" cy="5" r="5"/></svg>
+        {% if s.estado == "fallo" and not s.pausado %}<svg class="bengala" viewBox="0 0 64 78" aria-hidden="true"><path d="M33 78C30 52 30 38 31 22"/><circle cx="31" cy="14" r="13" opacity=".35"/><circle cx="31" cy="14" r="7" class="chispa"/></svg>{% endif %}
+        <svg class="casco" viewBox="0 0 96 80" aria-hidden="true"><path fill="#e9d3bd" d="M46 4h4v52h-4z"/><path class="vela" d="M52 8c22 12 30 28 32 44H52z"/><path class="foque" d="M44 16C30 26 20 40 16 52h28z"/><path fill="#e8503f" d="M6 57h84c-6 14-14 21-26 21H30C18 78 10 70 6 57z"/><path fill="#8b2a35" d="M12 68h72c-5 7-12 10-20 10H30c-8 0-14-4-18-10z"/><circle class="luz" cx="48" cy="5" r="5"/></svg>
         <span>{{ s.nombre }}</span>
       </a>
       {% endfor %}
     </div>
   </section>
 
-  <section class="lista" id="lista">
-    <div class="titulo">
-      <h2>Últimas 24 horas</h2>
-      <div class="botones"><a class="boton claro" href="/caidas">Ver caídas</a> <a class="boton claro" href="/servicios/nuevo">Añadir servicio</a></div>
-    </div>
-    {% for s in servicios %}
-    <article class="fila {{ "pausa" if s.pausado else s.estado or "" }}" id="servicio-{{ s.id }}">
-      <div>
-        <h3>{{ s.nombre }}</h3>
-        <p><span class="estado">{{ "En pausa" if s.pausado else TEXTOS.get(s.estado, "Sin comprobar") }}</span>{% if s.detalle and not s.pausado %} · {{ s.detalle }}{% endif %}</p>
-        <p>{{ TIPOS[s.tipo] }} · {{ s.destino }}{% if s.puerto %}, puerto {{ s.puerto }}{% endif %}</p>
+  <div class="bajo">
+    <section class="lista" id="lista">
+      <div class="titulo">
+        <div>
+          <h2>Tus servicios</h2>
+          <p>El anillo son las últimas 24 horas, y el agua, el tiempo que ha estado disponible.</p>
+        </div>
+        <div class="botones"><a class="boton claro" href="/caidas">Ver caídas</a> <a class="boton claro" href="/servicios/nuevo">Añadir servicio</a></div>
       </div>
-      <div class="tramos" role="img" aria-label="Últimas 24 horas en medias horas: {{ s.tramos | select("equalto", "fallo") | list | length }} con fallos">{% for t in s.tramos %}<i{% if t %} class="{{ t }}"{% endif %}></i>{% endfor %}</div>
-      <div class="num">{{ s.disponible or "–" }}<small>disponible</small></div>
-      <div class="num">{% if s.ms is not none and s.estado not in ("fallo", "dudoso") %}{{ s.ms }} ms{% else %}–{% endif %}<small>respuesta</small></div>
-      <div class="acciones">
-        <a href="/servicios/{{ s.id }}/editar" aria-label="Editar {{ s.nombre }}">Editar</a>
-        {% set accion = "Reanudar" if s.pausado else "Pausar" %}
-        <form method="post" action="/servicios/{{ s.id }}/{{ accion | lower }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button aria-label="{{ accion }} {{ s.nombre }}">{{ accion }}</button></form>
-        <a href="/servicios/{{ s.id }}/borrar" aria-label="Borrar {{ s.nombre }}">Borrar</a>
+      <div class="ojos">
+        {% for s in servicios %}
+        <article class="servicio {{ "pausa" if s.pausado else s.estado or "" }}" id="servicio-{{ s.id }}">
+          <div class="ojo">
+            <svg viewBox="0 0 240 240" role="img" aria-label="Últimas 24 horas en medias horas: {{ s.tramos | select("equalto", "fallo") | list | length }} con fallos">
+              <g class="anillo">{% for t in s.tramos %}<path{% if t %} class="{{ t }}"{% endif %} d="{{ ARCOS[loop.index0] }}"/>{% endfor %}</g>
+              <circle class="hueco" cx="120" cy="120" r="92"/>
+              <g clip-path="url(#ojo)"><g transform="translate(0 {{ s | nivel }})">
+                <path class="ola" d="M-80 0q25-13 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v160H-80z"/>
+                <path class="ola honda" d="M-80 15q25 11 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v145H-80z"/>
+              </g></g>
+            </svg>
+            <div>
+              {{ icono(s.tipo) }}
+              <strong>{% if s.pausado %}Pausa{% elif s.estado == "fallo" %}Caída{% elif s.estado == "dudoso" %}Fallo{% elif s.ms is not none %}{{ s.ms }} <em>ms</em>{% else %}–{% endif %}</strong>
+            </div>
+          </div>
+          <h3>{{ s.nombre }}</h3>
+          <p class="estado">{{ "En pausa" if s.pausado else TEXTOS.get(s.estado, "Sin comprobar") }}</p>
+          {% if s.detalle and not s.pausado %}<p>{{ s.detalle }}</p>{% endif %}
+          <p>{{ s.destino }}{% if s.puerto %}, puerto {{ s.puerto }}{% endif %}</p>
+          <p>{% if s.disponible %}{{ s.disponible }} en 24 h{% else %}Aún sin datos{% endif %}</p>
+          <div class="acciones">
+            <a href="/servicios/{{ s.id }}/editar" aria-label="Editar {{ s.nombre }}">Editar</a>
+            {% set accion = "Reanudar" if s.pausado else "Pausar" %}
+            <form method="post" action="/servicios/{{ s.id }}/{{ accion | lower }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button aria-label="{{ accion }} {{ s.nombre }}">{{ accion }}</button></form>
+            <a href="/servicios/{{ s.id }}/borrar" aria-label="Borrar {{ s.nombre }}">Borrar</a>
+          </div>
+        </article>
+        {% endfor %}
       </div>
-    </article>
-    {% endfor %}
-  </section>
+    </section>
+    {% include "_fondo.html" %}
+  </div>
 </main>
 {% endblock %}

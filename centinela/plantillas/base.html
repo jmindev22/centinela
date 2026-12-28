@@ -10,12 +10,13 @@
 </head>
 <body>
 {% block cuerpo %}
-<div class="sola">
+<div class="bajo sola">
   {% include "_cabecera.html" %}
   <main>
     <h1>{{ self.titulo() }}</h1>
     {% block contenido %}{% endblock %}
   </main>
+  {% include "_fondo.html" %}
 </div>
 {% endblock %}
 </body>

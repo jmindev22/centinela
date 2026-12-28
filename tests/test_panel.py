@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from centinela import historial
+from centinela import dibujo, historial
 
 from conftest import enviar
 
@@ -70,3 +70,12 @@ def test_cabeceras_y_archivos(cliente):
     assert "style=" not in respuesta.text  # La política no deja estilos en línea.
     for archivo in ("estilos.css", "guion.js", "icono.svg"):
         assert cliente.get(f"/estatico/{archivo}").status_code == 200
+
+
+@pytest.mark.parametrize("total, fallos, estado, pausado, altura", [
+    (10, 0, "bien", False, 96), (10, 5, "bien", False, 136), (0, 0, None, False, 150),
+    (10, 1, "fallo", False, 176), (10, 1, "fallo", True, 104),
+])
+def test_nivel_del_agua(total, fallos, estado, pausado, altura):
+    datos = {"total": total, "fallos": fallos, "estado": estado, "pausado": pausado}
+    assert dibujo.nivel(datos) == altura
