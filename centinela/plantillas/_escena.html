@@ -1,0 +1,25 @@
+<svg class="escena" viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#102a55"/><stop offset=".6" stop-color="#3a5f8f"/><stop offset="1" stop-color="#f6a67c"/></linearGradient>
+    <linearGradient id="agua" x2="0" y2="1"><stop stop-color="#2c6f92"/><stop offset="1" stop-color="#0d3354"/></linearGradient>
+    <linearGradient id="foco" x1="1" x2="0"><stop stop-color="#ffeebf" stop-opacity=".75"/><stop offset="1" stop-color="#ffeebf" stop-opacity="0"/></linearGradient>
+    <linearGradient id="torre"><stop stop-color="#fff4e2"/><stop offset=".55" stop-color="#f7dfc4"/><stop offset="1" stop-color="#b98d86"/></linearGradient>
+  </defs>
+  <path fill="url(#cielo)" d="M0 0h1440v440H0z"/>
+  <g fill="#fff">{% for i in range(1, 75) %}<circle cx="{{ (i * 547) % 1440 }}" cy="{{ (i * i * 37 + i * 11) % 290 }}" r="{{ (7 + i * 5 % 14) / 10 }}" opacity=".{{ 3 + i % 6 }}"/>{% endfor %}</g>
+  <path fill="#8d7f9c" d="M0 440c90-50 170-58 270-34 80-46 190-40 300 34z"/>
+  <path fill="#5f6f95" d="M300 440c120-34 250-30 420 0z"/>
+  <path fill="url(#agua)" d="M0 438h1440v322H0z"/>
+  <g class="haz"><path fill="url(#foco)" d="M1120 206 0 330v230L1120 218z"/></g>
+  <g stroke="#a8dbe4" stroke-opacity=".35" stroke-width="3" stroke-linecap="round">{% for i in range(1, 45) %}<path d="M{{ (i * 397) % 1440 }} {{ 465 + (i * i * 23) % 280 }}h{{ 14 + i * 17 % 50 }}"/>{% endfor %}</g>
+  <path fill="#1b3350" d="M930 560c30-70 90-96 150-104h90c90 4 190 40 270 110v194H880c0-90 20-160 50-200z"/>
+  <path fill="#2f5273" d="M930 560c30-70 90-96 150-104h40c-60 40-70 130-150 170-30 10-60 70-90 134 0-90 20-160 50-200z"/>
+  <path fill="url(#torre)" d="m1086 250-24 214h116l-24-214z"/>
+  <path fill="#e8503f" d="m1080 302-8 66h96l-8-66zm-12 104-7 58h118l-7-58z"/>
+  <path fill="#8b2a35" opacity=".45" d="m1134 302 4 66h30l-8-66zm6 104 4 58h35l-7-58z"/>
+  <path fill="#17263f" d="M1070 238h100v14h-100z"/>
+  <path fill="#ffe9b8" d="M1090 190h60v48h-60z"/>
+  <path stroke="#17263f" stroke-width="5" d="M1090 190v48m30-48v48m30-48v48"/>
+  <path fill="#e8503f" d="M1078 190c10-34 28-48 42-50 14 2 32 16 42 50z"/>
+  <path fill="#17263f" d="M1117 118h6v26h-6zM1106 420h28v44h-28z"/>
+</svg>

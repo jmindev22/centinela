@@ -1,6 +1,7 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 import psycopg
 from dotenv import load_dotenv
@@ -8,6 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.staticfiles import StaticFiles
 
 from . import servicios, sesion, vigilante
 from .seguridad import SinSesion
@@ -34,8 +36,21 @@ app.add_middleware(
     max_age=8 * 60 * 60,
     same_site="lax",
 )
+app.mount("/estatico", StaticFiles(directory=Path(__file__).parent / "estatico"))
 app.include_router(sesion.router)
 app.include_router(servicios.router)
+
+
+@app.middleware("http")
+async def cabeceras(request: Request, siguiente):
+    respuesta = await siguiente(request)
+    # Solo se cargan archivos propios y nadie puede meter la página en un marco.
+    respuesta.headers["Content-Security-Policy"] = (
+        "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    )
+    respuesta.headers["X-Content-Type-Options"] = "nosniff"
+    respuesta.headers["Referrer-Policy"] = "same-origin"
+    return respuesta
 
 
 @app.exception_handler(SinSesion)

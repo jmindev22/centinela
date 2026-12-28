@@ -3,7 +3,7 @@ from typing import Annotated
 import psycopg
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
-from . import vigilante
+from . import historial, vigilante
 from .seguridad import comprobar_csrf, exigir_sesion
 from .validacion import validar
 from .web import Conexion, ir_a, pagina
@@ -53,7 +53,17 @@ def lista(request: Request, conexion: Conexion):
         "   ORDER BY momento DESC LIMIT 1"
         " ) c ON true ORDER BY lower(s.nombre)"
     ).fetchall()
-    return pagina(request, "servicios.html", servicios=servicios)
+    historial.añadir_ultimas_24_horas(conexion, servicios)
+    titular, explicacion = historial.resumen(servicios)
+    momentos = [s["momento"] for s in servicios if s["momento"] and not s["pausado"]]
+    return pagina(
+        request, "servicios.html",
+        servicios=servicios,
+        flota=historial.flota(servicios),
+        titular=titular,
+        explicacion=explicacion,
+        ultima=max(momentos, default=None),
+    )
 
 
 @router.post("/comprobar", dependencies=csrf)

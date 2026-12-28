@@ -1,37 +1,48 @@
 {% extends "base.html" %}
-{% block titulo %}Servicios{% endblock %}
-{% block contenido %}
-<p><a href="/servicios/nuevo">Añadir servicio</a></p>
-<form method="post" action="/comprobar">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <button>Comprobar ahora</button>
-</form>
-{% if servicios %}
-<table>
-  <thead><tr><th>Nombre</th><th>Tipo</th><th>Destino</th><th>Estado</th><th>Detalle</th><th>Comprobado</th><th>Acciones</th></tr></thead>
-  <tbody>
+{% set TEXTOS = {"bien": "Funciona", "aviso": "Aviso", "fallo": "No responde"} %}
+{% block titulo %}{{ titular }}{% endblock %}
+{% block cuerpo %}
+<main>
+  <section class="mar">
+    {% include "_escena.html" %}
+    {% include "_cabecera.html" %}
+    <div class="dicho" id="dicho">
+      <h1>{{ titular }}</h1>
+      <p>{{ explicacion }}{% if ultima %} Última ronda a las {{ ultima | hora }}.{% endif %}</p>
+    </div>
+    <div class="flota" id="flota">
+      {% for s in flota %}
+      <a class="barco p{{ loop.index }} {{ "pausa" if s.pausado else s.estado or "" }}" href="#servicio-{{ s.id }}">
+        <svg viewBox="0 0 96 80" aria-hidden="true"><path fill="#e9d3bd" d="M46 4h4v52h-4z"/><path class="vela" d="M52 8c22 12 30 28 32 44H52z"/><path class="foque" d="M44 16C30 26 20 40 16 52h28z"/><path fill="#e8503f" d="M6 57h84c-6 14-14 21-26 21H30C18 78 10 70 6 57z"/><path fill="#8b2a35" d="M12 68h72c-5 7-12 10-20 10H30c-8 0-14-4-18-10z"/><circle class="luz" cx="48" cy="5" r="5"/></svg>
+        <span>{{ s.nombre }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="lista" id="lista">
+    <div class="titulo">
+      <h2>Últimas 24 horas</h2>
+      <a class="boton claro" href="/servicios/nuevo">Añadir servicio</a>
+    </div>
     {% for s in servicios %}
-    <tr>
-      <td>{{ s.nombre }}</td>
-      <td>{{ TIPOS[s.tipo] }}</td>
-      <td>{{ s.destino }}{% if s.puerto %}, puerto {{ s.puerto }}{% endif %}</td>
-      <td>{% if s.pausado %}En pausa{% else %}{{ {"bien": "Funciona", "aviso": "Aviso", "fallo": "No responde"}.get(s.estado, "Sin comprobar") }}{% endif %}</td>
-      <td>{% if s.estado %}{{ s.detalle }} ({{ s.ms }} ms){% endif %}</td>
-      <td>{% if s.momento %}{{ s.momento | hora }}{% endif %}</td>
-      <td>
+    <article class="fila {{ "pausa" if s.pausado else s.estado or "" }}" id="servicio-{{ s.id }}">
+      <div>
+        <h3>{{ s.nombre }}</h3>
+        <p><span class="estado">{{ "En pausa" if s.pausado else TEXTOS.get(s.estado, "Sin comprobar") }}</span>{% if s.detalle and not s.pausado %} · {{ s.detalle }}{% endif %}</p>
+        <p>{{ TIPOS[s.tipo] }} · {{ s.destino }}{% if s.puerto %}, puerto {{ s.puerto }}{% endif %}</p>
+      </div>
+      <div class="tramos" role="img" aria-label="Últimas 24 horas en medias horas: {{ s.tramos | select("equalto", "fallo") | list | length }} con fallos">{% for t in s.tramos %}<i{% if t %} class="{{ t }}"{% endif %}></i>{% endfor %}</div>
+      <div class="num">{{ s.disponible or "–" }}<small>disponible</small></div>
+      <div class="num">{% if s.ms is not none and s.estado != "fallo" %}{{ s.ms }} ms{% else %}–{% endif %}<small>respuesta</small></div>
+      <div class="acciones">
         <a href="/servicios/{{ s.id }}/editar" aria-label="Editar {{ s.nombre }}">Editar</a>
-        <a href="/servicios/{{ s.id }}/borrar" aria-label="Borrar {{ s.nombre }}">Borrar</a>
         {% set accion = "Reanudar" if s.pausado else "Pausar" %}
-        <form method="post" action="/servicios/{{ s.id }}/{{ accion | lower }}">
-          <input type="hidden" name="csrf" value="{{ csrf }}">
-          <button aria-label="{{ accion }} {{ s.nombre }}">{{ accion }}</button>
-        </form>
-      </td>
-    </tr>
+        <form method="post" action="/servicios/{{ s.id }}/{{ accion | lower }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button aria-label="{{ accion }} {{ s.nombre }}">{{ accion }}</button></form>
+        <a href="/servicios/{{ s.id }}/borrar" aria-label="Borrar {{ s.nombre }}">Borrar</a>
+      </div>
+    </article>
     {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p>Todavía no hay servicios.</p>
-{% endif %}
+  </section>
+</main>
 {% endblock %}

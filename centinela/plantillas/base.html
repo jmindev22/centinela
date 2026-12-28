@@ -4,20 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}{% endblock %} · Centinela</title>
+  <link rel="icon" href="/estatico/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estatico/estilos.css">
+  <script src="/estatico/guion.js" defer></script>
 </head>
 <body>
-  <header>
-    <a href="/">Centinela</a>
-    {% if request.session.usuario %}
-    <form method="post" action="/salir">
-      <input type="hidden" name="csrf" value="{{ csrf }}">
-      {{ request.session.usuario }} <button>Salir</button>
-    </form>
-    {% endif %}
-  </header>
+{% block cuerpo %}
+<div class="sola">
+  {% include "_cabecera.html" %}
   <main>
     <h1>{{ self.titulo() }}</h1>
     {% block contenido %}{% endblock %}
   </main>
+</div>
+{% endblock %}
 </body>
 </html>
