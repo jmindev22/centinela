@@ -6,6 +6,8 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", "postgresql://centinela:centinela@localhost:5432/centinela_test"
 )
 os.environ["SECRET_KEY"] = "solo-para-las-pruebas"
+# Vacíos para que las pruebas no usen el gestor configurado en .env.
+os.environ["GESTOR_URL"] = os.environ["GESTOR_TOKEN"] = ""
 
 import pytest
 from fastapi.testclient import TestClient

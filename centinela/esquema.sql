@@ -12,6 +12,8 @@ CREATE TABLE servicios (
     destino text NOT NULL,
     puerto integer CHECK (puerto BETWEEN 1 AND 65535),
     pausado boolean NOT NULL DEFAULT false,
+    -- 1 crítica, 2 alta, 3 media y 4 baja, como en el gestor de incidencias.
+    prioridad smallint NOT NULL DEFAULT 3 CHECK (prioridad BETWEEN 1 AND 4),
     -- Lo comprobado antes de cambiar el destino ya no sirve.
     cambiado timestamptz NOT NULL DEFAULT now(),
     CHECK ((tipo = 'puerto') = (puerto IS NOT NULL))
@@ -33,7 +35,10 @@ CREATE TABLE caidas (
     servicio_id integer NOT NULL REFERENCES servicios ON DELETE CASCADE,
     motivo text NOT NULL,
     inicio timestamptz NOT NULL,
-    fin timestamptz CHECK (fin >= inicio)
+    fin timestamptz CHECK (fin >= inicio),
+    -- Número de su incidencia en el gestor o, si no se ha podido abrir, por qué.
+    incidencia integer,
+    pendiente text
 );
 
 -- Un servicio no puede tener dos caídas abiertas a la vez.

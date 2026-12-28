@@ -1,13 +1,14 @@
 """Comandos de Centinela: python -m centinela <comando>."""
 
 import argparse
+import asyncio
 import getpass
 import sys
 
 import psycopg
 from dotenv import load_dotenv
 
-from . import db, ejemplos, seguridad
+from . import db, ejemplos, gestor, seguridad
 
 MINIMO = 10
 
@@ -49,10 +50,21 @@ def cargar_ejemplos(conexion):
     print(f"Servicios de ejemplo añadidos: {ejemplos.cargar(conexion)}.")
 
 
+def probar_gestor(conexion):
+    if not gestor.activo():
+        sys.exit("Faltan GESTOR_URL o GESTOR_TOKEN en el archivo .env.")
+    try:
+        asyncio.run(gestor.probar())
+    except (gestor.SinConexion, gestor.Rechazada) as error:
+        sys.exit(f"{error}.")
+    print("Conexión correcta con el gestor.")
+
+
 COMANDOS = {
     "crear-tablas": crear_tablas,
     "crear-admin": crear_admin,
     "cargar-ejemplos": cargar_ejemplos,
+    "probar-gestor": probar_gestor,
 }
 
 

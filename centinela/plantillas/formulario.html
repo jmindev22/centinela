@@ -20,6 +20,16 @@
     <label>Puerto <input name="puerto" value="{{ servicio.puerto or '' }}" inputmode="numeric" aria-describedby="ayuda-puerto"></label>
     <small id="ayuda-puerto">Solo para el tipo Puerto. Por ejemplo, 445 para archivos compartidos.</small>
   </div>
+  <div>
+    <label>Prioridad
+      <select name="prioridad" aria-describedby="ayuda-prioridad">
+        {% for clave, texto in PRIORIDADES.items() %}
+        <option value="{{ clave }}"{% if (servicio.prioridad or 3) == clave %} selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <small id="ayuda-prioridad">La que tendrá su incidencia en el gestor si el servicio se cae.</small>
+  </div>
   <div class="botones"><button class="boton">Guardar</button> <a class="boton claro" href="/">Cancelar</a></div>
 </form>
 {% endblock %}

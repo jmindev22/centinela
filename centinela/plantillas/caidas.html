@@ -11,6 +11,8 @@
       <strong>{{ c.duracion }}</strong>
       <b>{{ c.nombre }}</b>
       <span>{{ c.motivo }}</span>
+      {% if c.incidencia %}<a href="{{ enlace_incidencia(c.incidencia) }}" target="_blank" rel="noopener">Incidencia {{ c.incidencia }}</a>
+      {% elif c.pendiente and not c.fin %}<span class="pendiente">Incidencia sin abrir: {{ c.pendiente }}. Se reintenta cada minuto.</span>{% endif %}
     </li>
     {% endfor %}
   </ol>

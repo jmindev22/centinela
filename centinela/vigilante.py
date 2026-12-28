@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import psycopg
 
-from . import caidas, db
+from . import caidas, db, gestor
 from .comprobaciones import comprobar
 
 CADA = 60  # segundos
@@ -60,6 +60,7 @@ async def ronda():
         servicios = await asyncio.to_thread(leer_servicios)
         filas = await asyncio.gather(*(una(servicio) for servicio in servicios))
         await asyncio.to_thread(guardar, filas)
+    await gestor.avisar()
 
 
 async def vigilar():

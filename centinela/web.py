@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from psycopg import Connection
 
-from . import dibujo, seguridad, validacion
+from . import dibujo, gestor, seguridad, validacion
 from .db import get_db
 
 Conexion = Annotated[Connection, Depends(get_db)]
@@ -15,7 +15,12 @@ plantillas = Jinja2Templates(
     directory=Path(__file__).parent / "plantillas",
     context_processors=[lambda request: {"csrf": seguridad.codigo_csrf(request)}],
 )
-plantillas.env.globals.update(TIPOS=validacion.TIPOS, ARCOS=dibujo.ARCOS)
+plantillas.env.globals.update(
+    TIPOS=validacion.TIPOS,
+    PRIORIDADES=validacion.PRIORIDADES,
+    ARCOS=dibujo.ARCOS,
+    enlace_incidencia=gestor.enlace,
+)
 plantillas.env.filters["nivel"] = dibujo.nivel
 plantillas.env.filters["hora"] = lambda momento: momento.astimezone().strftime("%H:%M:%S")
 plantillas.env.filters["hora_corta"] = lambda momento: momento.astimezone().strftime("%H:%M")

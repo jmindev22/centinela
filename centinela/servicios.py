@@ -20,10 +20,14 @@ def leer_formulario(
     tipo: Annotated[str, Form()] = "",
     destino: Annotated[str, Form()] = "",
     puerto: Annotated[str, Form()] = "",
+    prioridad: Annotated[str, Form()] = "3",
 ):
-    datos, errores = validar(nombre, tipo, destino, puerto)
+    datos, errores = validar(nombre, tipo, destino, puerto, prioridad)
     # Si hay errores, el formulario vuelve con lo que se escribió.
-    escrito = {"nombre": nombre, "tipo": tipo, "destino": destino, "puerto": puerto}
+    escrito = {
+        "nombre": nombre, "tipo": tipo, "destino": destino, "puerto": puerto,
+        "prioridad": datos["prioridad"],
+    }
     return datos, errores, escrito
 
 
@@ -47,7 +51,7 @@ Servicio = Annotated[dict, Depends(buscar)]
 @router.get("/")
 def lista(request: Request, conexion: Conexion):
     servicios = conexion.execute(
-        "SELECT s.*, c.momento, c.detalle, c.ms, k.inicio AS caido_desde,"
+        "SELECT s.*, c.momento, c.detalle, c.ms, k.inicio AS caido_desde, k.incidencia,"
         # Un fallo suelto no es una caída hasta que se confirma.
         " CASE WHEN c.estado = 'fallo' AND k.id IS NULL THEN 'dudoso' ELSE c.estado END AS estado"
         " FROM servicios s"
@@ -88,8 +92,8 @@ def crear(request: Request, conexion: Conexion, formulario: Formulario):
     if not errores:
         try:
             conexion.execute(
-                "INSERT INTO servicios (nombre, tipo, destino, puerto)"
-                " VALUES (%(nombre)s, %(tipo)s, %(destino)s, %(puerto)s)",
+                "INSERT INTO servicios (nombre, tipo, destino, puerto, prioridad)"
+                " VALUES (%(nombre)s, %(tipo)s, %(destino)s, %(puerto)s, %(prioridad)s)",
                 datos,
             )
             conexion.commit()
@@ -114,7 +118,7 @@ def guardar(request: Request, conexion: Conexion, servicio: Servicio, formulario
         try:
             conexion.execute(
                 "UPDATE servicios SET nombre = %(nombre)s, tipo = %(tipo)s,"
-                " destino = %(destino)s, puerto = %(puerto)s,"
+                " destino = %(destino)s, puerto = %(puerto)s, prioridad = %(prioridad)s,"
                 " cambiado = CASE WHEN (tipo, destino, puerto) IS DISTINCT FROM"
                 " (%(tipo)s, %(destino)s, %(puerto)s::integer) THEN now() ELSE cambiado END"
                 " WHERE id = %(id)s",

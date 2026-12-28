@@ -9,6 +9,8 @@ TIPOS = {
     "certificado": "Certificado",
 }
 
+PRIORIDADES = {1: "Crítica", 2: "Alta", 3: "Media", 4: "Baja"}
+
 PARTE = re.compile(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?", re.IGNORECASE)
 
 
@@ -39,13 +41,14 @@ def es_url(texto):
     )
 
 
-def validar(nombre, tipo, destino, puerto):
+def validar(nombre, tipo, destino, puerto, prioridad):
     """Devuelve los datos limpios y la lista de errores."""
     datos = {
         "nombre": nombre.strip(),
         "tipo": tipo,
         "destino": destino.strip(),
         "puerto": None,
+        "prioridad": None,
     }
     destino = datos["destino"]
     errores = []
@@ -68,5 +71,10 @@ def validar(nombre, tipo, destino, puerto):
             datos["puerto"] = int(puerto)
         else:
             errores.append("Escribe un puerto entre 1 y 65535.")
+
+    if prioridad in map(str, PRIORIDADES):
+        datos["prioridad"] = int(prioridad)
+    else:
+        errores.append("Elige una prioridad de la lista.")
 
     return datos, errores

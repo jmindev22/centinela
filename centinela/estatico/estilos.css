@@ -129,6 +129,9 @@ header .marca { display: flex; align-items: center; gap: 10px; margin-right: aut
 .caidas .abierta strong { font-size: 68px; color: #ff9287; }
 .caidas .abierta::before { background: var(--rojo); box-shadow: 0 0 0 9px #ff5b4d40, 0 0 34px #ff5b4d; }
 
+.caidas a, .servicio p a { display: inline-block; padding: 4px 0; color: var(--arena); font-weight: 600; text-underline-offset: 4px; }
+.caidas .pendiente { color: var(--ambar); }
+
 /* Formularios y mensajes */
 .sola { display: flex; flex-direction: column; min-height: 100vh; }
 .sola main { width: min(660px, 100%); margin: 0 auto; padding: 4vh 18px 30px; flex: 1; }

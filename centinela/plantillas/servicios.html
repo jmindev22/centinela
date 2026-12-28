@@ -54,6 +54,7 @@
           {% if s.detalle and not s.pausado %}<p>{{ s.detalle }}</p>{% endif %}
           <p>{{ s.destino }}{% if s.puerto %}, puerto {{ s.puerto }}{% endif %}</p>
           <p>{% if s.disponible %}{{ s.disponible }} en 24 h{% else %}Aún sin datos{% endif %}</p>
+          {% if s.incidencia %}<p><a href="{{ enlace_incidencia(s.incidencia) }}" target="_blank" rel="noopener">Incidencia {{ s.incidencia }}</a></p>{% endif %}
           <div class="acciones">
             <a href="/servicios/{{ s.id }}/editar" aria-label="Editar {{ s.nombre }}">Editar</a>
             {% set accion = "Reanudar" if s.pausado else "Pausar" %}
