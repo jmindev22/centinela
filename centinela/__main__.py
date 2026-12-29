@@ -21,6 +21,14 @@ def crear_tablas(conexion):
     print("Tablas creadas.")
 
 
+def preparar(conexion):
+    """Crea las tablas solo si faltan: se puede ejecutar en cada arranque."""
+    if conexion.execute("SELECT to_regclass('administrador') AS tabla").fetchone()["tabla"]:
+        print("Las tablas ya estaban creadas.")
+    else:
+        crear_tablas(conexion)
+
+
 def guardar_admin(conexion, usuario, contrasena):
     conexion.execute(
         "INSERT INTO administrador (usuario, contrasena) VALUES (%s, %s)"
@@ -66,6 +74,7 @@ def probar_gestor(conexion):
 
 COMANDOS = {
     "crear-tablas": crear_tablas,
+    "preparar": preparar,
     "crear-admin": crear_admin,
     "cargar-ejemplos": cargar_ejemplos,
     "probar-gestor": probar_gestor,

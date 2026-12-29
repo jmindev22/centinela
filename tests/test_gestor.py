@@ -197,3 +197,9 @@ def test_guarda_y_cambia_la_prioridad(admin, conexion):
     for mala in ("0", "5", "alta"):
         respuesta = enviar(admin, "/servicios/1/editar", prioridad=mala, **datos)
         assert respuesta.status_code == 422 and "Elige una prioridad" in respuesta.text
+
+
+def test_los_enlaces_pueden_usar_otra_direccion(falso, monkeypatch):
+    assert gestor.enlace(7) == "http://gestor.example/incidencias/7"
+    monkeypatch.setenv("GESTOR_ENLACES", "http://127.0.0.1:5000/")
+    assert gestor.enlace(7) == "http://127.0.0.1:5000/incidencias/7"

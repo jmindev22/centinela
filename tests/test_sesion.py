@@ -6,7 +6,7 @@ from conftest import CONTRASENA, enviar
 from fastapi.testclient import TestClient
 
 from centinela import db, intentos
-from centinela.__main__ import guardar_admin
+from centinela.__main__ import guardar_admin, preparar
 from centinela.main import app
 
 
@@ -131,3 +131,18 @@ def test_cambiar_la_contrasena_quita_la_espera(cliente, conexion):
         probar(cliente)
     guardar_admin(conexion, "admin", CONTRASENA)
     assert probar(cliente, CONTRASENA).status_code == 303
+
+
+def test_preparar_crea_las_tablas_solo_si_faltan(cliente, conexion, capsys):
+    preparar(conexion)
+    assert conexion.execute("SELECT count(*) AS n FROM administrador").fetchone()["n"] == 1
+    conexion.execute("CREATE SCHEMA vacio")
+    conexion.execute("SET LOCAL search_path TO vacio")
+    try:
+        conexion.commit = lambda: None  # Para poder deshacerlo todo al final.
+        preparar(conexion)
+        assert conexion.execute("SELECT count(*) AS n FROM servicios").fetchone()["n"] == 0
+    finally:
+        del conexion.commit
+        conexion.rollback()
+    assert capsys.readouterr().out == "Las tablas ya estaban creadas.\nTablas creadas.\n"

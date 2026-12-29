@@ -1,0 +1,44 @@
+services:
+  web:
+    build: .
+    ports:
+      # Solo se puede abrir desde este equipo.
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql://centinela:centinela@db:5432/centinela
+      SECRET_KEY: ${SECRET_KEY:?Copia .env.example como .env}
+      TZ: ${TZ:-Europe/Madrid}
+      # Dentro del contenedor, 127.0.0.1 es el propio contenedor y no este equipo.
+      GESTOR_URL: ${GESTOR_URL_DOCKER:-http://host.docker.internal:5000}
+      GESTOR_ENLACES: ${GESTOR_URL:-http://127.0.0.1:5000}
+      GESTOR_TOKEN: ${GESTOR_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/entrar', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  db:
+    image: postgres:17
+    environment:
+      # La base de datos no se abre al exterior: solo la usa «web».
+      POSTGRES_USER: centinela
+      POSTGRES_PASSWORD: centinela
+      POSTGRES_DB: centinela
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U centinela -d centinela"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  datos:

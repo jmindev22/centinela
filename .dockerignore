@@ -1,0 +1,5 @@
+# Solo entra lo necesario: ni .env ni las pruebas.
+*
+!requirements.txt
+!centinela
+**/__pycache__

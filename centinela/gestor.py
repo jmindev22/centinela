@@ -38,7 +38,9 @@ def activo():
 
 
 def enlace(incidencia):
-    return f"{direccion()}/incidencias/{incidencia}"
+    # Con Docker, la dirección que usa Centinela no es la que sirve en el navegador.
+    publica = os.environ.get("GESTOR_ENLACES", "").strip().rstrip("/") or direccion()
+    return f"{publica}/incidencias/{incidencia}"
 
 
 def crear_cliente():
