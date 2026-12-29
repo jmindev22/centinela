@@ -25,15 +25,19 @@ def guardar_admin(conexion, usuario, contrasena):
     conexion.execute(
         "INSERT INTO administrador (usuario, contrasena) VALUES (%s, %s)"
         " ON CONFLICT (id) DO UPDATE"
-        " SET usuario = excluded.usuario, contrasena = excluded.contrasena",
+        " SET usuario = excluded.usuario, contrasena = excluded.contrasena,"
+        " sesion = excluded.sesion",
         (usuario, seguridad.crear_hash(contrasena)),
     )
+    # Quien puede usar este comando es el dueño: se le quita la espera.
+    conexion.execute("DELETE FROM intentos")
     conexion.commit()
 
 
 def crear_admin(conexion):
     if conexion.execute("SELECT 1 FROM administrador").fetchone():
         print("Ya hay una cuenta: se cambiarán su usuario y su contraseña.")
+        print("Las sesiones abiertas se cerrarán.")
     usuario = input("Usuario: ").strip()
     if not usuario:
         sys.exit("El usuario no puede estar vacío.")

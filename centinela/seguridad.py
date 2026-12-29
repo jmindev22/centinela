@@ -3,7 +3,10 @@ import hmac
 import secrets
 from typing import Annotated
 
-from fastapi import Form, HTTPException, Request
+from fastapi import Depends, Form, HTTPException, Request
+from psycopg import Connection
+
+from .db import get_db
 
 # Coste de scrypt: usa unos 16 MB de memoria por intento.
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
@@ -28,8 +31,17 @@ def contrasena_correcta(contrasena, guardada):
 HASH_FALSO = crear_hash(secrets.token_hex(16))
 
 
-def exigir_sesion(request: Request):
-    if "usuario" not in request.session:
+def sesion_valida(request, conexion):
+    """La sesión deja de valer si después se ha cambiado la contraseña."""
+    if "sesion" not in request.session:
+        return False
+    cuenta = conexion.execute("SELECT sesion FROM administrador").fetchone()
+    return cuenta is not None and str(cuenta["sesion"]) == request.session["sesion"]
+
+
+def exigir_sesion(request: Request, conexion: Annotated[Connection, Depends(get_db)]):
+    if not sesion_valida(request, conexion):
+        request.session.clear()
         raise SinSesion
 
 

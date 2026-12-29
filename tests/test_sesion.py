@@ -1,8 +1,11 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import psycopg
 import pytest
 from conftest import CONTRASENA, enviar
+from fastapi.testclient import TestClient
 
-from centinela import db
+from centinela import db, intentos
 from centinela.__main__ import guardar_admin
 from centinela.main import app
 
@@ -70,3 +73,61 @@ def test_sin_base_de_datos(admin):
         app.dependency_overrides.clear()
     assert respuesta.status_code == 503
     assert "No hay conexión" in respuesta.text
+
+
+def probar(cliente, contrasena="mala"):
+    return enviar(cliente, "/entrar", usuario="admin", contrasena=contrasena)
+
+
+def test_cinco_fallos_y_hay_que_esperar(cliente, conexion):
+    assert [probar(cliente).status_code for _ in range(6)] == [401] * 5 + [429]
+    respuesta = probar(cliente, CONTRASENA)  # Ni siquiera con la buena.
+    assert respuesta.status_code == 429
+    assert "Vuelve a probar en 15 minutos" in respuesta.text
+    conexion.execute("UPDATE intentos SET momento = momento - interval '14 minutes 30 seconds'")
+    conexion.commit()
+    assert "en 1 minuto." in probar(cliente).text
+    conexion.execute("UPDATE intentos SET momento = momento - interval '1 minute'")
+    conexion.commit()
+    assert probar(cliente, CONTRASENA).status_code == 303
+
+
+def test_el_limite_es_de_cada_ip(cliente):
+    for _ in range(6):
+        probar(cliente)
+    otro = TestClient(app, follow_redirects=False, client=("192.0.2.7", 5000))
+    assert probar(otro, CONTRASENA).status_code == 303
+
+
+def test_al_entrar_se_olvidan_los_fallos(cliente):
+    for _ in range(2):
+        for _ in range(4):
+            assert probar(cliente).status_code == 401
+        assert probar(cliente, CONTRASENA).status_code == 303
+        enviar(cliente, "/salir", desde="/")
+
+
+def test_intentos_a_la_vez_no_saltan_el_limite(conexion):
+    def intento(_):
+        with db.conectar() as propia:
+            return intentos.apuntar(propia, "192.0.2.7")
+
+    with ThreadPoolExecutor(8) as hilos:
+        esperas = list(hilos.map(intento, range(12)))
+    assert esperas.count(0) == intentos.MAXIMO
+
+
+def test_cambiar_la_contrasena_cierra_las_sesiones(admin, conexion):
+    guardar_admin(conexion, "admin", "otra-clave-larga")
+    respuesta = admin.get("/")
+    assert respuesta.headers["location"] == "/entrar"
+    assert admin.get("/entrar").status_code == 200  # Sin dar vueltas entre las dos páginas.
+    assert probar(admin, "otra-clave-larga").status_code == 303
+    assert admin.get("/").status_code == 200
+
+
+def test_cambiar_la_contrasena_quita_la_espera(cliente, conexion):
+    for _ in range(6):
+        probar(cliente)
+    guardar_admin(conexion, "admin", CONTRASENA)
+    assert probar(cliente, CONTRASENA).status_code == 303

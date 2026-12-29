@@ -2,8 +2,18 @@
 CREATE TABLE administrador (
     id smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
     usuario text NOT NULL,
-    contrasena text NOT NULL
+    contrasena text NOT NULL,
+    -- Cambia con la contraseña: las sesiones que llevan otro valor dejan de servir.
+    sesion uuid NOT NULL DEFAULT gen_random_uuid()
 );
+
+-- Intentos de entrar con una contraseña incorrecta.
+CREATE TABLE intentos (
+    ip text NOT NULL,
+    momento timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX ON intentos (ip, momento);
 
 CREATE TABLE servicios (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
